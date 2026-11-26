@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پیش‌بینی هوشمند دیابت</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+
+  :root {
+    --blue: #1e88e5;
+    --blue-dark: #1565c0;
+    --blue-light: #e3f2fd;
+    --green: #26a69a;
+    --green-dark: #00897b;
+    --green-light: #e0f2f1;
+    --white: #ffffff;
+    --gray: #64748b;
+    --bg: #f4f9fd;
+    --shadow: 0 10px 30px rgba(30, 136, 229, 0.12);
+    --shadow-hover: 0 15px 40px rgba(30, 136, 229, 0.22);
+  }
+
+  body {
+    background: linear-gradient(135deg, #f4f9fd 0%, #eaf6f4 100%);
+    min-height: 100vh;
+    color: #1e293b;
+    padding: 20px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 30px 20px;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--green) 100%);
+    border-radius: 24px;
+    color: white;
+    box-shadow: var(--shadow);
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    top: -80px; left: -60px;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    width: 150px; height: 150px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+    bottom: -60px; right: -40px;
+  }
+  .header-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+    display: inline-block;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  header h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  header p { font-size: 15px; opacity: 0.95; }
+
+  /* Layout */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(30, 136, 229, 0.08);
+  }
+  .card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--blue-dark);
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--blue-light);
+  }
+  .card-title .icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--blue-light), var(--green-light));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  /* Form */
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+  .field label .emoji { font-size: 16px; }
+  .field .hint { font-size: 12px; color: var(--gray); font-weight: 400; }
+
+  .input-wrap { position: relative; }
+  .input-wrap input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #f8fafc;
+    transition: all 0.25s ease;
+    color: #1e293b;
+  }
+  .input-wrap input:focus {
+    outline: none;
+    border-color: var(--blue);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.1);
+  }
+  .input-wrap input:hover { border-color: #cbd5e1; }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--green) 100%);
+    color: white;
+    box-shadow: 0 8px 20px rgba(30, 136, 229, 0.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(30, 136, 229, 0.4);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-secondary {
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    margin-top: 10px;
+  }
+  .btn-secondary:hover { background: #d4eafc; }
+
+  /* Result */
+  .result-card { display: flex; flex-direction: column; }
+  .result-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 280px;
+    border-radius: 16px;
+    padding: 30px 20px;
+    transition: all 0.5s ease;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border: 2px dashed #e2e8f0;
+  }
+  .result-body.empty .placeholder-icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+  .result-body.empty p { color: var(--gray); font-size: 15px; line-height: 1.8; }
+
+  /* Result - Healthy */
+  .result-body.healthy {
+    background: linear-gradient(135deg, var(--green-light), #d1fae5);
+    border: 2px solid var(--green);
+  }
+  .result-body.healthy .result-icon {
+    font-size: 64px;
+    margin-bottom: 12px;
+    animation: bounceIn 0.6s ease;
+  }
+  .result-body.healthy .result-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--green-dark);
+    margin-bottom: 10px;
+  }
+  .result-body.healthy .result-desc { color: #065f46; font-size: 14px; line-height: 1.8; }
+
+  /* Result - Diabetic */
+  .result-body.diabetic {
+    background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+    border: 2px solid #fb7185;
+  }
+  .result-body.diabetic .result-icon {
+    font-size: 64px;
+    margin-bottom: 12px;
+    animation: bounceIn 0.6s ease;
+  }
+  .result-body.diabetic .result-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #be123c;
+    margin-bottom: 10px;
+  }
+  .result-body.diabetic .result-desc { color: #9f1239; font-size: 14px; line-height: 1.8; }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .confidence-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .healthy .confidence-badge { background: rgba(38, 166, 154, 0.2); color: var(--green-dark); }
+  .diabetic .confidence-badge { background: rgba(251, 113, 133, 0.2); color: #be123c; }
+
+  /* Path visualization */
+  .path-box {
+    margin-top: 20px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    font-size: 13px;
+  }
+  .path-box .path-title {
+    font-weight: 700;
+    color: var(--blue-dark);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .path-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    color: #475569;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  .path-step:last-child { border-bottom: none; }
+  .path-step .arrow { color: var(--green); font-weight: 700; }
+  .path-step .leaf { color: var(--blue); font-weight: 700; margin-right: auto; }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--gray);
+    font-size: 13px;
+    margin-top: 20px;
+  }
+  footer strong { color: var(--blue-dark); }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 22px; }
+    header p { font-size: 13px; }
+    .card { padding: 22px; }
+  }
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    header { padding: 24px 16px; }
+    header h1 { font-size: 19px; }
+    .card-title { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-icon">🩺</div>
+    <h1>سامانه هوشمند پیش‌بینی دیابت</h1>
+    <p>با تکمیل اطلاعات بالینی، احتمال ابتلا به دیابت را بر اساس مدل درخت تصمیم بررسی کنید</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- Input Card -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon">📝</span>
+        <span>ورود اطلاعات بیمار</span>
+      </div>
+
+      <form id="predictForm">
+        <div class="field">
+          <label><span class="emoji">🍬</span> قند خون (Glucose) <span class="hint">mg/dL</span></label>
+          <div class="input-wrap">
+            <input type="number" id="glucose" step="0.1" min="0" placeholder="مثلاً 140" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label><span class="emoji">🎂</span> سن (Age) <span class="hint">سال</span></label>
+          <div class="input-wrap">
+            <input type="number" id="age" step="1" min="0" max="120" placeholder="مثلاً 35" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label><span class="emoji">⚖️</span> شاخص توده بدنی (BMI) <span class="hint">kg/m²</span></label>
+          <div class="input-wrap">
+            <input type="number" id="bmi" step="0.1" min="0" placeholder="مثلاً 28.5" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label><span class="emoji">🧬</span> سابقه خانوادگی (DiabetesPedigreeFunction) <span class="hint">۰ تا ۲.۵</span></label>
+          <div class="input-wrap">
+            <input type="number" id="dpf" step="0.001" min="0" max="3" placeholder="مثلاً 0.5" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <span>🔍</span>
+          <span>پیش‌بینی نتیجه</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+          <span>↺</span>
+          <span>پاک کردن فرم</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Result Card -->
+    <div class="card result-card">
+      <div class="card-title">
+        <span class="icon">📊</span>
+        <span>نتیجه تحلیل</span>
+      </div>
+
+      <div id="resultBody" class="result-body empty">
+        <div class="placeholder-icon">🧪</div>
+        <p>پس از تکمیل فرم و کلیک روی دکمه پیش‌بینی،<br>نتیجه در این بخش نمایش داده می‌شود.</p>
+      </div>
+
+      <div id="pathBox" class="path-box" style="display:none;">
+        <div class="path-title"><span>🧭</span> مسیر تصمیم‌گیری مدل</div>
+        <div id="pathSteps"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    ساخته‌شده با ❤️ برای <strong>سلامت هوشمند</strong> — این ابزار جایگزین تشخیص پزشک نیست.
+  </footer>
+
+</div>
+
+<script>
+/* ==================== Decision Tree Logic ==================== */
+function predict(g, age, bmi, dpf) {
+  const path = [];
+
+  // Glucose <= 154
+  if (g <= 154) {
+    path.push({cond: `قند خون (${g}) ≤ ۱۵۴`, ok: true});
+
+    if (age <= 29) {
+      path.push({cond: `سن (${age}) ≤ ۲۹`, ok: true});
+      return { result: 0, path };
+    } else {
+      path.push({cond: `سن (${age}) > ۲۹`, ok: false});
+
+      if (bmi <= 26.7) {
+        path.push({cond: `BMI (${bmi}) ≤ ۲۶.۷`, ok: true});
+        return { result: 0, path };
+      } else {
+        path.push({cond: `BMI (${bmi}) > ۲۶.۷`, ok: false});
+
+        if (g <= 101) {
+          path.push({cond: `قند خون (${g}) ≤ ۱۰۱`, ok: true});
+
+          if (dpf <= 0.709) {
+            path.push({cond: `DPF (${dpf}) ≤ ۰.۷۰۹`, ok: true});
+            return { result: 0, path };
+          } else {
+            path.push({cond: `DPF (${dpf}) > ۰.۷۰۹`, ok: false});
+            return { result: 1, path };
+          }
+        } else {
+          path.push({cond: `قند خون (${g}) > ۱۰۱`, ok: false});
+
+          if (bmi <= 43.3) {
+            path.push({cond: `BMI (${bmi}) ≤ ۴۳.۳`, ok: true});
+
+            if (dpf <= 0.464) {
+              path.push({cond: `DPF (${dpf}) ≤ ۰.۴۶۴`, ok: true});
+              return { result: 0, path };
+            } else {
+              path.push({cond: `DPF (${dpf}) > ۰.۴۶۴`, ok: false});
+              return { result: 1, path };
+            }
+          } else {
+            path.push({cond: `BMI (${bmi}) > ۴۳.۳`, ok: false});
+            return { result: 1, path };
+          }
+        }
+      }
+    }
+  }
+  // Glucose > 154
+  else {
+    path.push({cond: `قند خون (${g}) > ۱۵۴`, ok: false});
+
+    if (dpf <= 0.307) {
+      path.push({cond: `DPF (${dpf}) ≤ ۰.۳۰۷`, ok: true});
+
+      if (dpf <= 0.287) {
+        path.push({cond: `DPF (${dpf}) ≤ ۰.۲۸۷`, ok: true});
+        return { result: 1, path };
+      } else {
+        path.push({cond: `DPF (${dpf}) > ۰.۲۸۷`, ok: false});
+        return { result: 0, path };
+      }
+    } else {
+      path.push({cond: `DPF (${dpf}) > ۰.۳۰۷`, ok: false});
+      return { result: 1, path };
+    }
+  }
+}
+
+/* ==================== UI Handlers ==================== */
+const form = document.getElementById('predictForm');
+const resultBody = document.getElementById('resultBody');
+const pathBox = document.getElementById('pathBox');
+const pathSteps = document.getElementById('pathSteps');
+
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const g = parseFloat(document.getElementById('glucose').value);
+  const age = parseFloat(document.getElementById('age').value);
+  const bmi = parseFloat(document.getElementById('bmi').value);
+  const dpf = parseFloat(document.getElementById('dpf').value);
+
+  if ([g, age, bmi, dpf].some(v => isNaN(v))) {
+    alert('لطفاً همه فیلدها را با مقادیر عددی معتبر پر کنید.');
+    return;
+  }
+
+  const { result, path } = predict(g, age, bmi, dpf);
+
+  // Render result
+  if (result === 0) {
+    resultBody.className = 'result-body healthy';
+    resultBody.innerHTML = `
+      <div class="result-icon">✅</div>
+      <div class="result-title">نتیجه: سالم</div>
+      <div class="result-desc">
+        بر اساس مدل درخت تصمیم، احتمال ابتلا به دیابت در شما <b>پایین</b> ارزیابی می‌شود.<br>
+        توصیه می‌شود سبک زندگی سالم و فعالیت بدنی منظم را حفظ کنید.
+      </div>
+      <span class="confidence-badge">🟢 ریسک پایین</span>
+    `;
+  } else {
+    resultBody.className = 'result-body diabetic';
+    resultBody.innerHTML = `
+      <div class="result-icon">⚠️</div>
+      <div class="result-title">نتیجه: در معرض خطر</div>
+      <div class="result-desc">
+        بر اساس مدل درخت تصمیم، احتمال ابتلا به دیابت در شما <b>بالا</b> ارزیابی می‌شود.<br>
+        لطفاً برای بررسی دقیق‌تر به پزشک متخصص مراجعه کنید.
+      </div>
+      <span class="confidence-badge">🔴 ریسک بالا</span>
+    `;
+  }
+
+  // Render decision path
+  pathSteps.innerHTML = path.map((p, i) => `
+    <div class="path-step">
+      <span class="arrow">${p.ok ? '✔' : '✘'}</span>
+      <span>${p.cond}</span>
+    </div>
+  `).join('') + `
+    <div class="path-step">
+      <span class="arrow">➜</span>
+      <span>نتیجه نهایی</span>
+      <span class="leaf">${result === 0 ? 'سالم (0)' : 'دیابتی (1)'}</span>
+    </div>
+  `;
+  pathBox.style.display = 'block';
+
+  // Scroll on mobile
+  if (window.innerWidth < 860) {
+    resultBody.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+});
+
+function resetForm() {
+  form.reset();
+  resultBody.className = 'result-body empty';
+  resultBody.innerHTML = `
+    <div class="placeholder-icon">🧪</div>
+    <p>پس از تکمیل فرم و کلیک روی دکمه پیش‌بینی،<br>نتیجه در این بخش نمایش داده می‌شود.</p>
+  `;
+  pathBox.style.display = 'none';
+  pathSteps.innerHTML = '';
+  document.getElementById('glucose').focus();
+}
+</script>
+</body>
+</html>
